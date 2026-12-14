@@ -18,7 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +32,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,12 +70,38 @@ fun StatsSettingsScreen(
     onRequestNotification: () -> Unit,
     onRequestBatteryIgnore: () -> Unit,
     onOpenOemAutoStart: () -> Unit,
+    onRemoveDeviceOwner: () -> Unit,
     onAllowParachuteChange: (Boolean) -> Unit,
     onKeepAfterRebootChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit
 ) {
     val context = LocalContext.current
+    var showRemoveOwnerDialog by remember { mutableStateOf(false) }
+
+    if (showRemoveOwnerDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveOwnerDialog = false },
+            title = { Text(stringResource(R.string.remove_device_owner)) },
+            text = { Text(stringResource(R.string.remove_device_owner_confirm)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRemoveOwnerDialog = false
+                        onRemoveDeviceOwner()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF5350))
+                ) {
+                    Text(stringResource(R.string.remove_device_owner))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveOwnerDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -197,6 +232,17 @@ fun StatsSettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isDeviceOwner) Color(0xFF81C784) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (isDeviceOwner) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = { showRemoveOwnerDialog = true }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.remove_device_owner),
+                            color = Color(0xFFEF5350)
+                        )
+                    }
+                }
             }
         }
 

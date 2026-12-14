@@ -24,6 +24,21 @@ class LockDeviceAdminReceiver : DeviceAdminReceiver() {
             return dpm?.isDeviceOwnerApp(context.packageName) == true
         }
 
+        @Suppress("DEPRECATION")
+        fun clearDeviceOwner(context: Context): Boolean {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                ?: return false
+            return if (dpm.isDeviceOwnerApp(context.packageName)) {
+                runCatching {
+                    applyKioskPolicies(context, enable = false)
+                    dpm.clearDeviceOwnerApp(context.packageName)
+                    true
+                }.getOrDefault(false)
+            } else {
+                false
+            }
+        }
+
         fun lockNowIfPermitted(context: Context): Boolean {
             val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
                 ?: return false

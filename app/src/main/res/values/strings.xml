@@ -93,6 +93,8 @@
     <string name="enable">Enable</string>
 
     <string name="kiosk_guide_title">Device Owner Kiosk Setup</string>
+    <string name="remove_device_owner">Remove Device Owner</string>
+    <string name="remove_device_owner_confirm">Remove Device Owner privileges from DetoxLock? You can then uninstall the app normally.</string>
     <string name="kiosk_guide_active">Device Owner is ACTIVE on this device. Lock Task Mode is available.</string>
     <string name="kiosk_guide_inactive">Standard Mode works without setup. For unbreakable Lock Task Kiosk Mode, provision Device Owner via ADB (requires removing accounts or a fresh device; no data is wiped by DetoxLock itself).</string>
 
@@ -110,7 +112,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">About DetoxLock</string>
-    <string name="app_version">Version 1.1.2</string>
+    <string name="app_version">Version 1.1.3</string>
     <string name="developed_by">Developed by Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook Profile</string>
 </resources>

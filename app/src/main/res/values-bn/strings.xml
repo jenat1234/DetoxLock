@@ -93,6 +93,8 @@
     <string name="enable">চালু করুন</string>
 
     <string name="kiosk_guide_title">Device Owner Kiosk সেটআপ</string>
+    <string name="remove_device_owner">Device Owner সরান</string>
+    <string name="remove_device_owner_confirm">DetoxLock থেকে Device Owner সরিয়ে ফেলবেন? এরপর সাধারণভাবে অ্যাপটি আনইনস্টল করতে পারবেন।</string>
     <string name="kiosk_guide_active">এই ফোনে Device Owner চালু আছে। Lock Task Mode ব্যবহার করা যাবে।</string>
     <string name="kiosk_guide_inactive">কোনো বাড়তি সেটআপ ছাড়াই Standard Mode চলবে। আরও শক্তিশালী Lock Task Kiosk Mode-এর জন্য ADB দিয়ে Device Owner সেটআপ করতে হবে (DetoxLock নিজে থেকে কোনো ডেটা ওয়াইপ বা ফ্যাক্টরি রিসেট করে না)।</string>
 
@@ -110,7 +112,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">DetoxLock সম্পর্কে</string>
-    <string name="app_version">ভার্সন ১.১.২</string>
+    <string name="app_version">ভার্সন ১.১.৩</string>
     <string name="developed_by">ডেভেলপার: Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook প্রোফাইল</string>
 </resources>

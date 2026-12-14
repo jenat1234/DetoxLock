@@ -382,6 +382,12 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
                     onOpenOemAutoStart = {
                         OemCompatibilityHelper.openOemAutoStartOrAppSettings(context)
                     },
+                    onRemoveDeviceOwner = {
+                        if (!app.preferences.isLockActive()) {
+                            LockDeviceAdminReceiver.clearDeviceOwner(context)
+                            permissionTick++
+                        }
+                    },
                     onAllowParachuteChange = app.preferences::setAllowParachute,
                     onKeepAfterRebootChange = app.preferences::setKeepAfterReboot,
                     onThemeModeChange = app.preferences::setThemeMode,
