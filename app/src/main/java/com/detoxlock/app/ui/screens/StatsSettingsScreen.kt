@@ -43,18 +43,24 @@ fun StatsSettingsScreen(
     totalLockedSeconds: Long,
     sessionsCompleted: Int,
     streakDays: Int,
+    hasAccessibilityPermission: Boolean,
     isAdminActive: Boolean,
+    isDeviceOwner: Boolean,
     hasOverlayPermission: Boolean,
     hasNotificationPermission: Boolean,
     isBatteryOptimizationIgnored: Boolean,
+    manufacturerName: String,
+    showOemAutoStart: Boolean,
     allowParachute: Boolean,
     keepAfterReboot: Boolean,
     themeMode: ThemeMode,
     languageTag: String,
+    onRequestAccessibility: () -> Unit,
     onRequestAdmin: () -> Unit,
     onRequestOverlay: () -> Unit,
     onRequestNotification: () -> Unit,
     onRequestBatteryIgnore: () -> Unit,
+    onOpenOemAutoStart: () -> Unit,
     onAllowParachuteChange: (Boolean) -> Unit,
     onKeepAfterRebootChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -110,6 +116,13 @@ fun StatsSettingsScreen(
                     fontWeight = FontWeight.Bold
                 )
                 PermissionRow(
+                    title = stringResource(R.string.perm_accessibility_title),
+                    desc = stringResource(R.string.perm_accessibility_desc),
+                    granted = hasAccessibilityPermission,
+                    onEnable = onRequestAccessibility
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                PermissionRow(
                     title = stringResource(R.string.perm_admin_title),
                     desc = stringResource(R.string.perm_admin_desc),
                     granted = isAdminActive,
@@ -135,6 +148,54 @@ fun StatsSettingsScreen(
                     desc = stringResource(R.string.perm_battery_desc),
                     granted = isBatteryOptimizationIgnored,
                     onEnable = onRequestBatteryIgnore
+                )
+                if (showOemAutoStart) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.perm_oem_autostart_title, manufacturerName),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = stringResource(R.string.perm_oem_autostart_desc, manufacturerName),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        FilledTonalButton(onClick = onOpenOemAutoStart) {
+                            Text(stringResource(R.string.open_settings))
+                        }
+                    }
+                }
+            }
+        }
+
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.kiosk_guide_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(
+                        if (isDeviceOwner) R.string.kiosk_guide_active else R.string.kiosk_guide_inactive
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isDeviceOwner) Color(0xFF81C784) else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

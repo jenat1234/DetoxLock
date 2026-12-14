@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DetoxLock</string>
-    <string name="device_admin_desc">ফোকাস সেশন চলাকালীন স্ক্রিন সাথে সাথে লক করতে এবং ফোন রিস্টার্ট করলেও লক চালু রাখতে এই পারমিশন প্রয়োজন।</string>
+    <string name="device_admin_desc">ফোকাস লক চালু রাখতে, ফোন রিস্টার্টের পর লক ফেরত আনতে এবং Device Owner Kiosk Mode সাপোর্ট করতে এটি প্রয়োজন।</string>
+    <string name="accessibility_service_label">DetoxLock অ্যাপ গার্ড</string>
+    <string name="accessibility_service_desc">লক চালু থাকা অবস্থায় অনুমোদিত নয় এমন কোনো অ্যাপ খুললে সাথে সাথে ব্লক করে Focus Home Screen-এ ফিরিয়ে আনে।</string>
 
     <!-- Navigation -->
     <string name="tab_lock">কুইক লক</string>
@@ -9,7 +11,7 @@
     <string name="tab_stats">পরিসংখ্যান ও সেটিংস</string>
 
     <!-- Quick Lock -->
-    <string name="focus_subtitle">আপনার সময় নিজের নিয়ন্ত্রণে নিন</string>
+    <string name="focus_subtitle">শুধু Brilliant ও Phone অ্যাপসহ ফোকাস হোম</string>
     <string name="duration_picker_title">লক করার সময়</string>
     <string name="hour_unit">ঘণ্টা</string>
     <string name="min_unit">মিনিট</string>
@@ -21,21 +23,28 @@
     <string name="preset_2h">২ ঘণ্টা</string>
     <string name="preset_4h">৪ ঘণ্টা</string>
     <string name="lock_mode_title">লক মোড</string>
-    <string name="mode_shield">ফোকাস শিল্ড (টাইমার + কল)</string>
-    <string name="mode_hard_lock">হার্ড স্ক্রিন-অফ (Keep Me Out স্টাইল)</string>
-    <string name="lock_phone_now">এখনই ফোন লক করুন</string>
-    <string name="lock_active_banner">লক সেশন চলছে</string>
+    <string name="mode_shield">Standard Focus Mode (হোয়াইটলিস্ট + ফোকাস হোম)</string>
+    <string name="mode_kiosk">Advanced Kiosk Mode (Device Owner Lock Task)</string>
+    <string name="mode_hard_lock">Hard Screen-Off (সরাসরি স্ক্রিন লক)</string>
+    <string name="kiosk_not_provisioned">Device Owner সেট করা নেই (Standard Mode-এ চলবে)</string>
+    <string name="lock_phone_now">ফোকাস লক শুরু করুন</string>
+    <string name="lock_active_banner">ফোকাস লক চলছে</string>
     <string name="remaining_time">বাকি সময়</string>
-    <string name="unlock_warning_title">ফোন লক শুরু করবেন?</string>
-    <string name="unlock_warning_msg">আপনার ফোন %1$s পর্যন্ত লক থাকবে, এমনকি ফোন রিস্টার্ট করলেও। তবে জরুরি কল ও ইনকামিং কল রিসিভ করতে পারবেন।</string>
+    <string name="unlock_warning_title">ফোকাস লক শুরু করবেন?</string>
+    <string name="unlock_warning_msg">আগামী %1$s পর্যন্ত শুধুমাত্র Brilliant এবং Phone অ্যাপ ব্যবহার করতে পারবেন, এমনকি ফোন রিস্টার্ট করলেও।</string>
     <string name="start_lock">লক চালু করুন</string>
     <string name="cancel">বাতিল</string>
     <string name="save">সেভ</string>
     <string name="delete">মুছুন</string>
 
-    <!-- Lock Screen Overlay / Activity -->
-    <string name="stay_focused">ফোকাস ধরে রাখুন</string>
-    <string name="phone_is_locked">আপনার মনোযোগ ধরে রাখতে ফোনটি এখন লক করা আছে।</string>
+    <!-- Focus Home Screen -->
+    <string name="stay_focused">ফোকাস মোড চালু আছে</string>
+    <string name="phone_is_locked">টাইমার শেষ না হওয়া পর্যন্ত শুধু Brilliant এবং Phone ব্যবহার করা যাবে।</string>
+    <string name="brilliant_app_label">Brilliant</string>
+    <string name="phone_app_label">Phone</string>
+    <string name="app_not_installed">ইনস্টল করা নেই</string>
+    <string name="badge_standard_mode">Standard Mode</string>
+    <string name="badge_kiosk_mode">Kiosk Mode (Device Owner)</string>
     <string name="emergency_call">জরুরি / ফোন কল</string>
     <string name="parachute_exit">প্যারাসুট এক্সিট (%1$d বাকি)</string>
     <string name="parachute_exit_unlimited">জরুরি আনলক</string>
@@ -44,12 +53,12 @@
     <string name="parachute_phrase">I NEED TO EXIT</string>
     <string name="parachute_confirm">আনলক করুন</string>
     <string name="strict_mode_active">স্ট্রিক্ট মোড চালু — সময়ের আগে খোলা যাবে না</string>
-    <string name="calls_allowed_note">ইনকামিং কল সবসময় রিসিভ করা যাবে</string>
+    <string name="calls_allowed_note">ইনকামিং ও আউটগোয়িং কল সবসময় সচল থাকবে</string>
 
     <!-- Notification -->
     <string name="notif_channel_name">ফোকাস লক গার্ড</string>
     <string name="notif_title">DetoxLock চালু আছে</string>
-    <string name="notif_text">আরও %1$s ফোন লক থাকবে</string>
+    <string name="notif_text">ফোকাস লক শেষ হতে %1$s বাকি</string>
 
     <!-- Schedules -->
     <string name="schedules_title">নির্ধারিত লক শিডিউল</string>
@@ -67,16 +76,25 @@
     <string name="sessions_completed">সেশন</string>
     <string name="day_streak">দিনের ধারা</string>
     <string name="permissions_title">প্রয়োজনীয় পারমিশন</string>
+    <string name="perm_accessibility_title">অ্যাপ ব্লকার (Accessibility Service)</string>
+    <string name="perm_accessibility_desc">Brilliant ও Phone ছাড়া অন্য সব অ্যাপ সাথে সাথে ব্লক করে।</string>
     <string name="perm_admin_title">ডিভাইস অ্যাডমিন (রিবুট ও হার্ড লক)</string>
-    <string name="perm_admin_desc">ফোন রিস্টার্ট করলেও লক ধরে রাখতে এবং সাথে সাথে স্ক্রিন অফ করতে এটি প্রয়োজন।</string>
+    <string name="perm_admin_desc">হার্ড স্ক্রিন-অফ এবং নির্ভরযোগ্য লক সচল রাখতে প্রয়োজন।</string>
     <string name="perm_overlay_title">অন্য অ্যাপের ওপর ডিসপ্লে</string>
-    <string name="perm_overlay_desc">অন্য অ্যাপের ওপর ফোকাস লক স্ক্রিন দেখানোর জন্য প্রয়োজন।</string>
+    <string name="perm_overlay_desc">ব্যাকগ্রাউন্ড থেকে Focus Home Screen দেখানোর জন্য প্রয়োজন।</string>
     <string name="perm_notif_title">নোটিফিকেশন</string>
     <string name="perm_notif_desc">ব্যাকগ্রাউন্ডে টাইমার সচল রাখতে সাহায্য করে।</string>
     <string name="perm_battery_title">ব্যাটারি অপটিমাইজেশন বন্ধ</string>
-    <string name="perm_battery_desc">সিস্টেম যেন ব্যাকগ্রাউন্ডে লক টাইমার বন্ধ না করে দেয়।</string>
+    <string name="perm_battery_desc">ফোনের ব্যাটারি সেভার যেন লক সার্ভিস বন্ধ না করে।</string>
+    <string name="perm_oem_autostart_title">AutoStart / ব্যাকগ্রাউন্ড (%1$s)</string>
+    <string name="perm_oem_autostart_desc">%1$s ফোনে রিবুটের পর লক ধরে রাখতে এটি অন করা ভালো।</string>
+    <string name="open_settings">খুলুন</string>
     <string name="enabled">চালু আছে</string>
     <string name="enable">চালু করুন</string>
+
+    <string name="kiosk_guide_title">Device Owner Kiosk সেটআপ</string>
+    <string name="kiosk_guide_active">এই ফোনে Device Owner চালু আছে। Lock Task Mode ব্যবহার করা যাবে।</string>
+    <string name="kiosk_guide_inactive">কোনো বাড়তি সেটআপ ছাড়াই Standard Mode চলবে। আরও শক্তিশালী Lock Task Kiosk Mode-এর জন্য ADB দিয়ে Device Owner সেটআপ করতে হবে (DetoxLock নিজে থেকে কোনো ডেটা ওয়াইপ বা ফ্যাক্টরি রিসেট করে না)।</string>
 
     <string name="settings_section">লক সেটিংস</string>
     <string name="allow_parachute">জরুরি আনলক (প্যারাসুট) চালু রাখুন</string>
@@ -92,7 +110,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">DetoxLock সম্পর্কে</string>
-    <string name="app_version">ভার্সন ১.০.০</string>
+    <string name="app_version">ভার্সন ১.১.০</string>
     <string name="developed_by">ডেভেলপার: Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook প্রোফাইল</string>
 </resources>

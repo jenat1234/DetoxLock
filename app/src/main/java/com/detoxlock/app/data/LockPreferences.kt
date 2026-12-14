@@ -8,6 +8,7 @@ import java.time.LocalDate
 
 enum class LockMode(val key: String) {
     FOCUS_SHIELD("shield"),
+    KIOSK("kiosk"),
     HARD_LOCK("hard_lock");
 
     companion object {
@@ -63,13 +64,20 @@ class LockPreferences(context: Context) {
         return end > System.currentTimeMillis()
     }
 
+    fun hasExpiredPendingLock(): Boolean {
+        val end = prefs.getLong(KEY_LOCK_END_MS, 0L)
+        return end in 1L..System.currentTimeMillis()
+    }
+
+    fun getLockEndTimeMs(): Long = prefs.getLong(KEY_LOCK_END_MS, 0L)
+
     fun startLock(durationMs: Long) {
         val now = System.currentTimeMillis()
         val end = now + durationMs
         prefs.edit()
             .putLong(KEY_LOCK_END_MS, end)
             .putLong(KEY_LOCK_DURATION_MS, durationMs)
-            .apply()
+            .commit()
         _lockEndTimeMs.value = end
         _lockDurationMs.value = durationMs
     }
@@ -79,7 +87,7 @@ class LockPreferences(context: Context) {
         prefs.edit()
             .putLong(KEY_LOCK_END_MS, 0L)
             .putLong(KEY_LOCK_DURATION_MS, 0L)
-            .apply()
+            .commit()
         _lockEndTimeMs.value = 0L
         _lockDurationMs.value = 0L
 
@@ -99,7 +107,7 @@ class LockPreferences(context: Context) {
                 .putInt(KEY_SESSIONS_COUNT, newCount)
                 .putLong(KEY_LAST_DAY_EPOCH, todayEpoch)
                 .putInt(KEY_STREAK_DAYS, nextStreak)
-                .apply()
+                .commit()
             _totalLockedSeconds.value = newTotal
             _sessionsCompleted.value = newCount
             _streakDays.value = nextStreak

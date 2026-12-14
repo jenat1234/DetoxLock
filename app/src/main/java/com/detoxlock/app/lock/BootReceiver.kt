@@ -14,6 +14,8 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action != Intent.ACTION_BOOT_COMPLETED &&
             action != Intent.ACTION_LOCKED_BOOT_COMPLETED &&
+            action != "android.intent.action.QUICKBOOT_POWERON" &&
+            action != "com.htc.intent.action.QUICKBOOT_POWERON" &&
             action != Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             return
@@ -21,7 +23,11 @@ class BootReceiver : BroadcastReceiver() {
 
         val prefs = LockPreferences(context)
         if (prefs.keepAfterReboot.value && prefs.isLockActive()) {
+            LockEndAlarmReceiver.scheduleLockEnd(context, prefs.getLockEndTimeMs())
             LockGuardService.resumeExistingLock(context)
+        } else if (prefs.hasExpiredPendingLock()) {
+            prefs.clearLock(completedNaturally = true)
+            LockDeviceAdminReceiver.applyKioskPolicies(context, enable = false)
         }
 
         val pendingResult = goAsync()

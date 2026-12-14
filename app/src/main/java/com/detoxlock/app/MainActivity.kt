@@ -68,6 +68,7 @@ import com.detoxlock.app.data.ScheduleEntity
 import com.detoxlock.app.data.ThemeMode
 import com.detoxlock.app.lock.LockDeviceAdminReceiver
 import com.detoxlock.app.lock.LockGuardService
+import com.detoxlock.app.lock.OemCompatibilityHelper
 import com.detoxlock.app.lock.ScheduleAlarmHelper
 import com.detoxlock.app.ui.screens.QuickLockScreen
 import com.detoxlock.app.ui.screens.SchedulesScreen
@@ -164,6 +165,9 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
                 permissionTick++
                 if (app.preferences.isLockActive()) {
                     LockGuardService.resumeExistingLock(context)
+                } else if (app.preferences.hasExpiredPendingLock()) {
+                    app.preferences.clearLock(completedNaturally = true)
+                    LockDeviceAdminReceiver.applyKioskPolicies(context, enable = false)
                 }
             }
         }
@@ -171,7 +175,11 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val hasAccessibility = remember(permissionTick) {
+        OemCompatibilityHelper.isAccessibilityServiceEnabled(context)
+    }
     val isAdminActive = remember(permissionTick) { LockDeviceAdminReceiver.isAdminActive(context) }
+    val isDeviceOwner = remember(permissionTick) { LockDeviceAdminReceiver.isDeviceOwner(context) }
     val hasOverlay = remember(permissionTick) { Settings.canDrawOverlays(context) }
     val hasNotif = remember(permissionTick) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -185,6 +193,8 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         pm?.isIgnoringBatteryOptimizations(context.packageName) == true
     }
+    val manufacturerName = remember { OemCompatibilityHelper.getManufacturerDisplayName() }
+    val showOemAutoStart = remember { OemCompatibilityHelper.isChineseOrAggressiveOem() }
 
     BackHandler(enabled = activeTab != DetoxTab.LOCK) {
         activeTab = DetoxTab.LOCK
@@ -272,6 +282,7 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
             when (activeTab) {
                 DetoxTab.LOCK -> QuickLockScreen(
                     lockMode = lockMode,
+                    isDeviceOwner = isDeviceOwner,
                     onLockModeChange = app.preferences::setLockMode,
                     onStartLock = { durationMs ->
                         LockGuardService.startLock(context, durationMs)
@@ -320,14 +331,21 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
                     totalLockedSeconds = totalLockedSeconds,
                     sessionsCompleted = sessionsCompleted,
                     streakDays = streakDays,
+                    hasAccessibilityPermission = hasAccessibility,
                     isAdminActive = isAdminActive,
+                    isDeviceOwner = isDeviceOwner,
                     hasOverlayPermission = hasOverlay,
                     hasNotificationPermission = hasNotif,
                     isBatteryOptimizationIgnored = isBatteryIgnored,
+                    manufacturerName = manufacturerName,
+                    showOemAutoStart = showOemAutoStart,
                     allowParachute = allowParachute,
                     keepAfterReboot = keepAfterReboot,
                     themeMode = themeMode,
                     languageTag = languageTag,
+                    onRequestAccessibility = {
+                        OemCompatibilityHelper.openAccessibilitySettings(context)
+                    },
                     onRequestAdmin = {
                         val explanation = context.getString(R.string.device_admin_desc)
                         runCatching {
@@ -360,6 +378,9 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
                                 )
                             )
                         }
+                    },
+                    onOpenOemAutoStart = {
+                        OemCompatibilityHelper.openOemAutoStartOrAppSettings(context)
                     },
                     onAllowParachuteChange = app.preferences::setAllowParachute,
                     onKeepAfterRebootChange = app.preferences::setKeepAfterReboot,

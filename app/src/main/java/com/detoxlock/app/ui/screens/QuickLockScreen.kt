@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhoneLocked
 import androidx.compose.material.icons.rounded.Shield
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,7 @@ import com.detoxlock.app.ui.components.WheelTimePicker
 @Composable
 fun QuickLockScreen(
     lockMode: LockMode,
+    isDeviceOwner: Boolean,
     onLockModeChange: (LockMode) -> Unit,
     onStartLock: (Long) -> Unit
 ) {
@@ -195,7 +198,7 @@ fun QuickLockScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .clickable { onLockModeChange(LockMode.FOCUS_SHIELD) }
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(
@@ -219,8 +222,42 @@ fun QuickLockScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
+                        .clickable { onLockModeChange(LockMode.KIOSK) }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = lockMode == LockMode.KIOSK,
+                        onClick = { onLockModeChange(LockMode.KIOSK) }
+                    )
+                    Icon(
+                        Icons.Rounded.AdminPanelSettings,
+                        contentDescription = null,
+                        tint = Color(0xFF4CAF50),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = stringResource(R.string.mode_kiosk),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (!isDeviceOwner) {
+                            Text(
+                                text = stringResource(R.string.kiosk_not_provisioned),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFFA726)
+                            )
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onLockModeChange(LockMode.HARD_LOCK) }
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(

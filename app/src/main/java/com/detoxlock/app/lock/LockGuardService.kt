@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,8 +28,8 @@ class LockGuardService : Service() {
 
     private lateinit var prefs: LockPreferences
     private val handler = Handler(Looper.getMainLooper())
+    private var wasCallActive = false
     private var isCallActive = false
-    private var dialerGraceUntilMs = 0L
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -39,11 +40,13 @@ class LockGuardService : Service() {
                 }
                 TelephonyManager.ACTION_PHONE_STATE_CHANGED -> {
                     val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
-                    isCallActive = state == TelephonyManager.EXTRA_STATE_RINGING ||
+                    val activeNow = state == TelephonyManager.EXTRA_STATE_RINGING ||
                         state == TelephonyManager.EXTRA_STATE_OFFHOOK
-                    if (!isCallActive) {
-                        dialerGraceUntilMs = 0L
-                        enforceLockIfNeeded()
+                    val callJustEnded = (wasCallActive || isCallActive) && !activeNow
+                    isCallActive = activeNow
+                    wasCallActive = activeNow
+                    if (callJustEnded && prefs.isLockActive()) {
+                        launchLockScreenActivity()
                     }
                 }
             }
@@ -61,9 +64,19 @@ class LockGuardService : Service() {
 
             updateNotification(remainingMs)
 
-            if (!isInCallOrGrace()) {
-                val mode = prefs.lockMode.value
-                if (mode == LockMode.FOCUS_SHIELD && !LockScreenActivity.isVisible) {
+            val currentlyInCall = isInCall()
+            if (wasCallActive && !currentlyInCall) {
+                wasCallActive = false
+                if (prefs.lockMode.value != LockMode.HARD_LOCK) {
+                    launchLockScreenActivity()
+                }
+            } else {
+                wasCallActive = currentlyInCall
+            }
+
+            if (!currentlyInCall && prefs.lockMode.value != LockMode.HARD_LOCK) {
+                val fgPkg = queryForegroundPackageFallback()
+                if (fgPkg != null && !AppWhitelistManager.isPackageAllowed(this@LockGuardService, fgPkg)) {
                     launchLockScreenActivity()
                 }
             }
@@ -94,9 +107,9 @@ class LockGuardService : Service() {
                 finishLockSession(completedNaturally = false)
                 return START_NOT_STICKY
             }
-            ACTION_ALLOW_DIALER_GRACE -> {
-                dialerGraceUntilMs = System.currentTimeMillis() + 25_000L
-                return START_STICKY
+            ACTION_COMPLETE_EXPIRED -> {
+                finishLockSession(completedNaturally = true)
+                return START_NOT_STICKY
             }
             ACTION_START_LOCK -> {
                 val durationMs = intent.getLongExtra(EXTRA_DURATION_MS, 0L)
@@ -107,11 +120,22 @@ class LockGuardService : Service() {
         }
 
         if (!prefs.isLockActive()) {
-            stopSelf()
+            if (prefs.hasExpiredPendingLock()) {
+                finishLockSession(completedNaturally = true)
+            } else {
+                stopSelf()
+            }
             return START_NOT_STICKY
         }
 
-        val remainingMs = (prefs.lockEndTimeMs.value - System.currentTimeMillis()).coerceAtLeast(1000L)
+        val endTimeMs = prefs.getLockEndTimeMs()
+        LockEndAlarmReceiver.scheduleLockEnd(this, endTimeMs)
+
+        if (prefs.lockMode.value == LockMode.KIOSK) {
+            LockDeviceAdminReceiver.applyKioskPolicies(this, enable = true)
+        }
+
+        val remainingMs = (endTimeMs - System.currentTimeMillis()).coerceAtLeast(1000L)
         startForeground(NOTIF_ID, buildNotification(remainingMs))
         handler.removeCallbacks(tickerRunnable)
         handler.post(tickerRunnable)
@@ -120,8 +144,8 @@ class LockGuardService : Service() {
         return START_STICKY
     }
 
-    private fun isInCallOrGrace(): Boolean {
-        if (isCallActive || System.currentTimeMillis() < dialerGraceUntilMs) return true
+    private fun isInCall(): Boolean {
+        if (isCallActive) return true
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -133,8 +157,19 @@ class LockGuardService : Service() {
         return false
     }
 
+    private fun queryForegroundPackageFallback(): String? {
+        if (OemCompatibilityHelper.isAccessibilityServiceEnabled(this)) return null
+        return runCatching {
+            val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return null
+            val end = System.currentTimeMillis()
+            val begin = end - 4000L
+            val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, begin, end)
+            stats?.maxByOrNull { it.lastTimeUsed }?.packageName
+        }.getOrNull()
+    }
+
     private fun enforceLockIfNeeded() {
-        if (!prefs.isLockActive() || isInCallOrGrace()) return
+        if (!prefs.isLockActive() || isInCall()) return
 
         when (prefs.lockMode.value) {
             LockMode.HARD_LOCK -> {
@@ -143,7 +178,8 @@ class LockGuardService : Service() {
                     launchLockScreenActivity()
                 }
             }
-            LockMode.FOCUS_SHIELD -> {
+            LockMode.FOCUS_SHIELD,
+            LockMode.KIOSK -> {
                 launchLockScreenActivity()
             }
         }
@@ -154,7 +190,8 @@ class LockGuardService : Service() {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
             )
         }
         runCatching { startActivity(lockIntent) }
@@ -162,8 +199,10 @@ class LockGuardService : Service() {
 
     private fun finishLockSession(completedNaturally: Boolean) {
         handler.removeCallbacks(tickerRunnable)
+        LockEndAlarmReceiver.cancelLockEnd(this)
+        LockDeviceAdminReceiver.applyKioskPolicies(this, enable = false)
         prefs.clearLock(completedNaturally)
-        LockScreenActivity.activeInstance?.finish()
+        LockScreenActivity.activeInstance?.exitLockScreenCleanly()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -219,7 +258,7 @@ class LockGuardService : Service() {
         private const val ACTION_START_LOCK = "com.detoxlock.app.action.START_LOCK"
         private const val ACTION_RESUME_LOCK = "com.detoxlock.app.action.RESUME_LOCK"
         private const val ACTION_EMERGENCY_EXIT = "com.detoxlock.app.action.EMERGENCY_EXIT"
-        private const val ACTION_ALLOW_DIALER_GRACE = "com.detoxlock.app.action.DIALER_GRACE"
+        private const val ACTION_COMPLETE_EXPIRED = "com.detoxlock.app.action.COMPLETE_EXPIRED"
         private const val EXTRA_DURATION_MS = "extra_duration_ms"
 
         fun startLock(context: Context, durationMs: Long) {
@@ -244,11 +283,11 @@ class LockGuardService : Service() {
             context.applicationContext.startService(intent)
         }
 
-        fun grantDialerGrace(context: Context) {
+        fun completeExpiredLock(context: Context) {
             val intent = Intent(context.applicationContext, LockGuardService::class.java).apply {
-                action = ACTION_ALLOW_DIALER_GRACE
+                action = ACTION_COMPLETE_EXPIRED
             }
-            context.applicationContext.startService(intent)
+            ContextCompat.startForegroundService(context.applicationContext, intent)
         }
 
         fun formatDurationHms(ms: Long): String {

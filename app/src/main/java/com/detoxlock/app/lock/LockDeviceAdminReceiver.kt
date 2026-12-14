@@ -5,6 +5,8 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 
 class LockDeviceAdminReceiver : DeviceAdminReceiver() {
     companion object {
@@ -17,6 +19,11 @@ class LockDeviceAdminReceiver : DeviceAdminReceiver() {
             return dpm?.isAdminActive(componentName(context)) == true
         }
 
+        fun isDeviceOwner(context: Context): Boolean {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            return dpm?.isDeviceOwnerApp(context.packageName) == true
+        }
+
         fun lockNowIfPermitted(context: Context): Boolean {
             val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
                 ?: return false
@@ -26,6 +33,35 @@ class LockDeviceAdminReceiver : DeviceAdminReceiver() {
                 true
             } else {
                 false
+            }
+        }
+
+        fun applyKioskPolicies(context: Context, enable: Boolean) {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                ?: return
+            if (!dpm.isDeviceOwnerApp(context.packageName)) return
+
+            val admin = componentName(context)
+            if (enable) {
+                val allowedPackages = AppWhitelistManager.getLockTaskPackages(context)
+                runCatching { dpm.setLockTaskPackages(admin, allowedPackages) }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    runCatching {
+                        dpm.setLockTaskFeatures(
+                            admin,
+                            DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS
+                        )
+                    }
+                }
+                val homeFilter = IntentFilter(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                }
+                val focusHome = ComponentName(context.applicationContext, LockScreenActivity::class.java)
+                runCatching { dpm.addPersistentPreferredActivity(admin, homeFilter, focusHome) }
+            } else {
+                runCatching { dpm.setLockTaskPackages(admin, emptyArray()) }
+                runCatching { dpm.clearPackagePersistentPreferredActivities(admin, context.packageName) }
             }
         }
 
