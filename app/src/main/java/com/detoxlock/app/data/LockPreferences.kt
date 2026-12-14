@@ -27,7 +27,12 @@ enum class ThemeMode(val key: String) {
 }
 
 class LockPreferences(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = run {
+        val appCtx = context.applicationContext
+        val deCtx = appCtx.createDeviceProtectedStorageContext()
+        runCatching { deCtx.moveSharedPreferencesFrom(appCtx, PREFS_NAME) }
+        deCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
 
     private val _lockEndTimeMs = MutableStateFlow(prefs.getLong(KEY_LOCK_END_MS, 0L))
     val lockEndTimeMs: StateFlow<Long> = _lockEndTimeMs.asStateFlow()

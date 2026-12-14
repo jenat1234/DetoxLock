@@ -110,7 +110,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">About DetoxLock</string>
-    <string name="app_version">Version 1.1.0</string>
+    <string name="app_version">Version 1.1.2</string>
     <string name="developed_by">Developed by Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook Profile</string>
 </resources>

@@ -19,7 +19,8 @@ data class WhitelistedAppInfo(
 )
 
 object AppWhitelistManager {
-    const val BRILLIANT_PACKAGE = "org.brilliant.android"
+    const val BRILLIANT_CONNECT_PACKAGE = "com.brilliant.connect.com.bd"
+    const val BRILLIANT_ORG_PACKAGE = "org.brilliant.android"
 
     private val DIALER_AND_INCALL_PACKAGES = setOf(
         "com.android.dialer",
@@ -58,7 +59,8 @@ object AppWhitelistManager {
     fun getWhitelistedPackages(context: Context, includeSystemUi: Boolean = true): Set<String> {
         val set = mutableSetOf(
             context.packageName,
-            BRILLIANT_PACKAGE
+            BRILLIANT_CONNECT_PACKAGE,
+            BRILLIANT_ORG_PACKAGE
         )
         resolveDefaultDialerPackage(context)?.let { set.add(it) }
         set.addAll(DIALER_AND_INCALL_PACKAGES)
@@ -72,7 +74,8 @@ object AppWhitelistManager {
         val pm = context.packageManager
         val candidates = mutableSetOf(
             context.packageName,
-            BRILLIANT_PACKAGE
+            BRILLIANT_CONNECT_PACKAGE,
+            BRILLIANT_ORG_PACKAGE
         )
         resolveDefaultDialerPackage(context)?.let { candidates.add(it) }
         candidates.addAll(DIALER_AND_INCALL_PACKAGES)
@@ -90,8 +93,17 @@ object AppWhitelistManager {
         return getWhitelistedPackages(context, includeSystemUi = true).contains(packageName)
     }
 
+    fun resolveBrilliantPackage(context: Context): String {
+        val pm = context.packageManager
+        val connectInstalled = runCatching { pm.getPackageInfo(BRILLIANT_CONNECT_PACKAGE, 0); true }.getOrDefault(false)
+        if (connectInstalled) return BRILLIANT_CONNECT_PACKAGE
+        val orgInstalled = runCatching { pm.getPackageInfo(BRILLIANT_ORG_PACKAGE, 0); true }.getOrDefault(false)
+        if (orgInstalled) return BRILLIANT_ORG_PACKAGE
+        return BRILLIANT_CONNECT_PACKAGE
+    }
+
     fun getBrilliantInfo(context: Context, fallbackLabel: String): WhitelistedAppInfo {
-        return loadAppInfo(context, BRILLIANT_PACKAGE, fallbackLabel)
+        return loadAppInfo(context, resolveBrilliantPackage(context), fallbackLabel)
     }
 
     fun getPhoneInfo(context: Context, fallbackLabel: String): WhitelistedAppInfo {
@@ -109,7 +121,7 @@ object AppWhitelistManager {
     }
 
     fun launchBrilliant(context: Context): Boolean {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(BRILLIANT_PACKAGE)
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(resolveBrilliantPackage(context))
             ?: return false
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         return runCatching {
