@@ -9,6 +9,16 @@ import android.content.IntentFilter
 import android.os.Build
 
 class LockDeviceAdminReceiver : DeviceAdminReceiver() {
+    override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
+        val prefs = com.detoxlock.app.data.LockPreferences(context)
+        val hasActive = prefs.isLockActive() || AppFreezeManager.getActiveFrozenApps(context).isNotEmpty()
+        return if (hasActive) {
+            "DetoxLock lock is currently active! You cannot disable Device Admin until the timer ends."
+        } else {
+            "Disabling Device Admin will reduce DetoxLock's anti-uninstall and hard-lock protection."
+        }
+    }
+
     companion object {
         fun componentName(context: Context): ComponentName {
             return ComponentName(context.applicationContext, LockDeviceAdminReceiver::class.java)
@@ -77,6 +87,18 @@ class LockDeviceAdminReceiver : DeviceAdminReceiver() {
             } else {
                 runCatching { dpm.setLockTaskPackages(admin, emptyArray()) }
                 runCatching { dpm.clearPackagePersistentPreferredActivities(admin, context.packageName) }
+            }
+        }
+
+        fun syncUninstallBlock(context: Context) {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+                ?: return
+            if (!dpm.isDeviceOwnerApp(context.packageName)) return
+            val admin = componentName(context)
+            val hasActiveLock = com.detoxlock.app.data.LockPreferences(context).isLockActive() ||
+                AppFreezeManager.getActiveFrozenApps(context).isNotEmpty()
+            runCatching {
+                dpm.setUninstallBlocked(admin, context.packageName, hasActiveLock)
             }
         }
 

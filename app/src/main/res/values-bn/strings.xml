@@ -112,7 +112,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">DetoxLock সম্পর্কে</string>
-    <string name="app_version">ভার্সন ১.২.১</string>
+    <string name="app_version">ভার্সন ১.২.২</string>
     <string name="tab_freeze">ফোর্স স্টপ</string>
     <string name="freeze_title">অ্যাপ ফোর্স স্টপ</string>
     <string name="freeze_subtitle">নির্দিষ্ট সময়ের জন্য যেকোনো অ্যাপ হার্ড-লক করুন। ফোন রিস্টার্ট দিলেও খোলা যাবে না।</string>
@@ -134,6 +134,8 @@
     <string name="freeze_blocked_title">%1$s ফোর্স স্টপ করা আছে</string>
     <string name="freeze_blocked_desc">এই অ্যাপটি DetoxLock দিয়ে হার্ড-লক করা হয়েছে। টাইমার শেষ হলে আবার খুলতে পারবেন।</string>
     <string name="freeze_no_bypass_note">হার্ড লক চালু • রিবুটেও খোলা যাবে না</string>
+    <string name="anti_uninstall_title">অ্যাকশন ব্লক করা হয়েছে</string>
+    <string name="anti_uninstall_desc">কোনো লক বা ফোর্স স্টপ মোড চালু থাকা অবস্থায় DetoxLock আনইনস্টল, Device Admin ডিঅ্যাক্টিভ বা App Guard বন্ধ করা যাবে না।</string>
     <string name="freeze_go_home">হোমে ফিরে যান</string>
     <string name="developed_by">ডেভেলপার: Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook প্রোফাইল</string>

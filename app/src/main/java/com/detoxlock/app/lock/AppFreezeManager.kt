@@ -99,11 +99,13 @@ object AppFreezeManager {
         saveEntries(context, existing)
 
         applySuspendState(context, listOf(packageName), suspend = true)
+        LockDeviceAdminReceiver.syncUninstallBlock(context)
         scheduleNextExpiryAlarm(context, existing)
     }
 
     fun unfreezeExpired(context: Context) {
         val active = getActiveFrozenApps(context)
+        LockDeviceAdminReceiver.syncUninstallBlock(context)
         scheduleNextExpiryAlarm(context, active)
     }
 
@@ -112,6 +114,7 @@ object AppFreezeManager {
         if (active.isNotEmpty()) {
             applySuspendState(context, active.map { it.packageName }, suspend = true)
         }
+        LockDeviceAdminReceiver.syncUninstallBlock(context)
         scheduleNextExpiryAlarm(context, active)
     }
 

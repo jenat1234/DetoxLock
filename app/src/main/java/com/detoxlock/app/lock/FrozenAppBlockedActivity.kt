@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.detoxlock.app.R
+import com.detoxlock.app.data.LockPreferences
 import com.detoxlock.app.ui.theme.DetoxLockTheme
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -46,13 +47,23 @@ class FrozenAppBlockedActivity : ComponentActivity() {
 
         val targetPackage = intent.getStringExtra(EXTRA_PACKAGE_NAME) ?: ""
         val fallbackLabel = intent.getStringExtra(EXTRA_APP_LABEL) ?: targetPackage
+        val isAntiTamper = intent.getBooleanExtra(EXTRA_ANTI_TAMPER, false)
 
         setContent {
-            val entry = remember(targetPackage) {
-                AppFreezeManager.getFrozenEntry(this, targetPackage)
+            val prefs = remember { LockPreferences(this) }
+            val entry = remember(targetPackage, isAntiTamper) {
+                if (isAntiTamper) null else AppFreezeManager.getFrozenEntry(this, targetPackage)
             }
             val appLabel = entry?.appLabel ?: fallbackLabel
-            val endTimeMs = entry?.endTimeMs ?: 0L
+            val endTimeMs = remember(targetPackage, isAntiTamper) {
+                if (isAntiTamper) {
+                    val focusEnd = if (prefs.isLockActive()) prefs.getLockEndTimeMs() else 0L
+                    val frozenEnd = AppFreezeManager.getActiveFrozenApps(this).maxOfOrNull { it.endTimeMs } ?: 0L
+                    maxOf(focusEnd, frozenEnd)
+                } else {
+                    entry?.endTimeMs ?: 0L
+                }
+            }
             var remainingMs by remember(endTimeMs) {
                 mutableLongStateOf((endTimeMs - System.currentTimeMillis()).coerceAtLeast(0L))
             }
@@ -67,6 +78,7 @@ class FrozenAppBlockedActivity : ComponentActivity() {
                     remainingMs = left
                     if (left <= 0L) {
                         AppFreezeManager.unfreezeExpired(this@FrozenAppBlockedActivity)
+                        LockDeviceAdminReceiver.syncUninstallBlock(this@FrozenAppBlockedActivity)
                         finish()
                         break
                     }
@@ -100,13 +112,21 @@ class FrozenAppBlockedActivity : ComponentActivity() {
                                 modifier = Modifier.size(68.dp)
                             )
                             Text(
-                                text = stringResource(R.string.freeze_blocked_title, appLabel),
+                                text = if (isAntiTamper) {
+                                    stringResource(R.string.anti_uninstall_title)
+                                } else {
+                                    stringResource(R.string.freeze_blocked_title, appLabel)
+                                },
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = stringResource(R.string.freeze_blocked_desc),
+                                text = if (isAntiTamper) {
+                                    stringResource(R.string.anti_uninstall_desc)
+                                } else {
+                                    stringResource(R.string.freeze_blocked_desc)
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -158,5 +178,6 @@ class FrozenAppBlockedActivity : ComponentActivity() {
     companion object {
         const val EXTRA_PACKAGE_NAME = "extra_package_name"
         const val EXTRA_APP_LABEL = "extra_app_label"
+        const val EXTRA_ANTI_TAMPER = "extra_anti_tamper"
     }
 }
