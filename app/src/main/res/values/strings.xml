@@ -112,7 +112,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">About DetoxLock</string>
-    <string name="app_version">Version 1.2.0</string>
+    <string name="app_version">Version 1.2.1</string>
     <string name="tab_freeze">Force Stop</string>
     <string name="freeze_title">Force Stop Apps</string>
     <string name="freeze_subtitle">Hard-lock any specific app for a fixed time. Survives phone restarts with no early unlock.</string>
@@ -124,6 +124,12 @@
     <string name="freeze_action_button">Stop</string>
     <string name="freeze_dialog_title">Force Stop %1$s?</string>
     <string name="freeze_dialog_warning">Once started, you CANNOT open this app until the timer finishes — even after restarting your phone. There is no early unlock.</string>
+        <string name="freeze_custom_duration_title">Set any duration</string>
+    <string name="freeze_days_label">Days</string>
+    <string name="freeze_hours_label">Hours</string>
+    <string name="freeze_minutes_label">Min</string>
+    <string name="freeze_total_preview">Total lock time: %1$s</string>
+    <string name="freeze_invalid_duration">Enter at least 1 minute.</string>
     <string name="freeze_confirm_button">Force Stop Now</string>
     <string name="freeze_blocked_title">%1$s is Force Stopped</string>
     <string name="freeze_blocked_desc">This app is currently hard-locked by DetoxLock. You can open it again once the timer reaches zero.</string>

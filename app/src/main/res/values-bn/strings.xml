@@ -112,7 +112,7 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">DetoxLock সম্পর্কে</string>
-    <string name="app_version">ভার্সন ১.২.০</string>
+    <string name="app_version">ভার্সন ১.২.১</string>
     <string name="tab_freeze">ফোর্স স্টপ</string>
     <string name="freeze_title">অ্যাপ ফোর্স স্টপ</string>
     <string name="freeze_subtitle">নির্দিষ্ট সময়ের জন্য যেকোনো অ্যাপ হার্ড-লক করুন। ফোন রিস্টার্ট দিলেও খোলা যাবে না।</string>
@@ -124,6 +124,12 @@
     <string name="freeze_action_button">স্টপ</string>
     <string name="freeze_dialog_title">%1$s ফোর্স স্টপ করবেন?</string>
     <string name="freeze_dialog_warning">একবার শুরু করলে টাইমার শেষ না হওয়া পর্যন্ত কোনোভাবেই এই অ্যাপ ওপেন করতে পারবেন না — ফোন রিস্টার্ট দিলেও না। সময়ের আগে আনলক করার কোনো উপায় নেই।</string>
+        <string name="freeze_custom_duration_title">যেকোনো সময় সেট করুন</string>
+    <string name="freeze_days_label">দিন</string>
+    <string name="freeze_hours_label">ঘণ্টা</string>
+    <string name="freeze_minutes_label">মিনিট</string>
+    <string name="freeze_total_preview">মোট লক সময়: %1$s</string>
+    <string name="freeze_invalid_duration">কমপক্ষে ১ মিনিট দিন।</string>
     <string name="freeze_confirm_button">ফোর্স স্টপ শুরু করুন</string>
     <string name="freeze_blocked_title">%1$s ফোর্স স্টপ করা আছে</string>
     <string name="freeze_blocked_desc">এই অ্যাপটি DetoxLock দিয়ে হার্ড-লক করা হয়েছে। টাইমার শেষ হলে আবার খুলতে পারবেন।</string>

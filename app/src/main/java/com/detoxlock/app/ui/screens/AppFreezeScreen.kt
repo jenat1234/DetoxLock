@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Lock
@@ -50,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -320,9 +322,18 @@ fun AppFreezeScreen(
             120 to "2h",
             240 to "4h",
             480 to "8h",
-            1440 to "24h"
+            1440 to "1d",
+            4320 to "3d",
+            10080 to "7d"
         )
-        var selectedMinutes by remember { mutableStateOf(60) }
+        var daysInput by remember(app.packageName) { mutableStateOf("0") }
+        var hoursInput by remember(app.packageName) { mutableStateOf("1") }
+        var minutesInput by remember(app.packageName) { mutableStateOf("0") }
+
+        val days = daysInput.toLongOrNull() ?: 0L
+        val hours = hoursInput.toLongOrNull() ?: 0L
+        val minutes = minutesInput.toLongOrNull() ?: 0L
+        val totalMinutes = (days * 1440L) + (hours * 60L) + minutes
 
         AlertDialog(
             onDismissRequest = { selectedAppForFreeze = null },
@@ -330,17 +341,81 @@ fun AppFreezeScreen(
                 Text(stringResource(R.string.freeze_dialog_title, app.label))
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = stringResource(R.string.freeze_dialog_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
+                    Text(
+                        text = stringResource(R.string.freeze_custom_duration_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = daysInput,
+                            onValueChange = { value ->
+                                val filtered = value.filter { it.isDigit() }.take(3)
+                                daysInput = filtered
+                            },
+                            label = { Text(stringResource(R.string.freeze_days_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = hoursInput,
+                            onValueChange = { value ->
+                                val filtered = value.filter { it.isDigit() }.take(3)
+                                hoursInput = filtered
+                            },
+                            label = { Text(stringResource(R.string.freeze_hours_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = minutesInput,
+                            onValueChange = { value ->
+                                val filtered = value.filter { it.isDigit() }.take(4)
+                                minutesInput = filtered
+                            },
+                            label = { Text(stringResource(R.string.freeze_minutes_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Text(
+                        text = if (totalMinutes >= 1L) {
+                            stringResource(R.string.freeze_total_preview, formatDurationSummary(totalMinutes))
+                        } else {
+                            stringResource(R.string.freeze_invalid_duration)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = if (totalMinutes >= 1L) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        }
+                    )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(items = presets, key = { it.first }) { (mins, label) ->
                             FilterChip(
-                                selected = selectedMinutes == mins,
-                                onClick = { selectedMinutes = mins },
+                                selected = totalMinutes == mins.toLong(),
+                                onClick = {
+                                    val d = mins / 1440
+                                    val h = (mins % 1440) / 60
+                                    val m = mins % 60
+                                    daysInput = d.toString()
+                                    hoursInput = h.toString()
+                                    minutesInput = m.toString()
+                                },
                                 label = { Text(label) }
                             )
                         }
@@ -349,8 +424,9 @@ fun AppFreezeScreen(
             },
             confirmButton = {
                 Button(
+                    enabled = totalMinutes >= 1L,
                     onClick = {
-                        val durationMs = selectedMinutes * 60_000L
+                        val durationMs = totalMinutes * 60_000L
                         AppFreezeManager.freezeApp(
                             context = context,
                             packageName = app.packageName,
@@ -374,6 +450,18 @@ fun AppFreezeScreen(
             }
         )
     }
+}
+
+private fun formatDurationSummary(totalMinutes: Long): String {
+    val d = totalMinutes / 1440L
+    val h = (totalMinutes % 1440L) / 60L
+    val m = totalMinutes % 60L
+    val parts = buildList {
+        if (d > 0L) add("${d}d")
+        if (h > 0L) add("${h}h")
+        if (m > 0L || isEmpty()) add("${m}m")
+    }
+    return parts.joinToString(" ")
 }
 
 private fun formatFreezeCountdown(ms: Long): String {
