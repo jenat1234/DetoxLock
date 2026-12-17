@@ -24,6 +24,9 @@ class BootReceiver : BroadcastReceiver() {
             return
         }
 
+        // Always reconcile hard-locked frozen apps immediately on boot (works in Direct Boot storage)
+        runCatching { AppFreezeManager.reconcileOnBoot(context) }
+
         val prefs = LockPreferences(context)
         val userManager = context.getSystemService(Context.USER_SERVICE) as? UserManager
         val isUserUnlocked = userManager?.isUserUnlocked != false

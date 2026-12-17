@@ -116,6 +116,18 @@
             android:enabled="true"
             android:exported="false" />
 
+        <activity
+            android:name=".lock.FrozenAppBlockedActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.DetoxLock" />
+
+        <receiver
+            android:name=".lock.FrozenAppAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <receiver
             android:name=".lock.LockEndAlarmReceiver"
             android:enabled="true"

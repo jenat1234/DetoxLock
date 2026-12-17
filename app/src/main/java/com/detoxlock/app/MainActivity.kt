@@ -66,10 +66,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.detoxlock.app.data.ScheduleEntity
 import com.detoxlock.app.data.ThemeMode
+import com.detoxlock.app.lock.AppFreezeManager
 import com.detoxlock.app.lock.LockDeviceAdminReceiver
 import com.detoxlock.app.lock.LockGuardService
 import com.detoxlock.app.lock.OemCompatibilityHelper
 import com.detoxlock.app.lock.ScheduleAlarmHelper
+import com.detoxlock.app.ui.screens.AppFreezeScreen
 import com.detoxlock.app.ui.screens.QuickLockScreen
 import com.detoxlock.app.ui.screens.SchedulesScreen
 import com.detoxlock.app.ui.screens.StatsSettingsScreen
@@ -79,6 +81,7 @@ import kotlinx.coroutines.launch
 
 private enum class DetoxTab(val labelRes: Int) {
     LOCK(R.string.tab_lock),
+    FREEZE(R.string.tab_freeze),
     SCHEDULES(R.string.tab_schedules),
     STATS(R.string.tab_stats)
 }
@@ -163,6 +166,7 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permissionTick++
+                AppFreezeManager.unfreezeExpired(context)
                 if (app.preferences.isLockActive()) {
                     LockGuardService.resumeExistingLock(context)
                 } else if (app.preferences.hasExpiredPendingLock()) {
@@ -286,6 +290,13 @@ private fun DetoxLockHome(app: DetoxLockApplication) {
                     onLockModeChange = app.preferences::setLockMode,
                     onStartLock = { durationMs ->
                         LockGuardService.startLock(context, durationMs)
+                    }
+                )
+
+                DetoxTab.FREEZE -> AppFreezeScreen(
+                    hasAccessibilityPermission = hasAccessibility,
+                    onRequestAccessibility = {
+                        OemCompatibilityHelper.openAccessibilitySettings(context)
                     }
                 )
 

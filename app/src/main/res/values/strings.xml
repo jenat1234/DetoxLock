@@ -112,7 +112,23 @@
     <string name="lang_english">English</string>
     <string name="lang_bangla">বাংলা (Bangla)</string>
     <string name="about_section">About DetoxLock</string>
-    <string name="app_version">Version 1.1.3</string>
+    <string name="app_version">Version 1.2.0</string>
+    <string name="tab_freeze">Force Stop</string>
+    <string name="freeze_title">Force Stop Apps</string>
+    <string name="freeze_subtitle">Hard-lock any specific app for a fixed time. Survives phone restarts with no early unlock.</string>
+    <string name="freeze_perm_required_title">Enable App Blocker First</string>
+    <string name="freeze_perm_required_desc">Turn on Accessibility Service so DetoxLock can immediately block frozen apps.</string>
+    <string name="freeze_active_section">Force-Stopped Now</string>
+    <string name="freeze_hard_locked_badge">HARD LOCKED • Survives Reboot</string>
+    <string name="freeze_search_hint">Search installed apps…</string>
+    <string name="freeze_action_button">Stop</string>
+    <string name="freeze_dialog_title">Force Stop %1$s?</string>
+    <string name="freeze_dialog_warning">Once started, you CANNOT open this app until the timer finishes — even after restarting your phone. There is no early unlock.</string>
+    <string name="freeze_confirm_button">Force Stop Now</string>
+    <string name="freeze_blocked_title">%1$s is Force Stopped</string>
+    <string name="freeze_blocked_desc">This app is currently hard-locked by DetoxLock. You can open it again once the timer reaches zero.</string>
+    <string name="freeze_no_bypass_note">Hard Lock Active • Survives Reboot</string>
+    <string name="freeze_go_home">Go to Home</string>
     <string name="developed_by">Developed by Md. Jenadin Jenat Alif</string>
     <string name="developer_facebook">Facebook Profile</string>
 </resources>
